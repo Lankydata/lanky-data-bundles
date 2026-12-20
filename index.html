@@ -111,4 +111,24 @@ function createUser(){let n=$("newUser").value.trim().toLowerCase();
  DB.users[n]={pass:$("newPass").value||"1234",role,wallet:0,profit:0,parent:me};
  save();alert(role+" created: "+n)}
 save();
-</script></body></html>
+<script src="https://js.paystack.co/v1/inline.js"></script>
+<script>
+function customerBuy(){
+let phone=$("sPhone").value.trim();
+if(phone.length<10)return alert("Enter correct phone number");
+let gb=+$("sGb").value;
+let handler=PaystackPop.setup({
+key:"pk_live_866106312008221c6922471c3f9d57836709c1ea",
+email:phone+"@lankydata.com",
+amount:gb*DB.prices.Sell*100,
+currency:"GHS",
+ref:"LANKY"+Date.now(),
+callback:function(r){
+doSale(seller,$("sNet").value,gb,phone);
+alert("Payment successful! Data go enter "+phone+" soon. Ref: "+r.reference);
+},
+onClose:function(){alert("Payment cancelled");}
+});
+handler.openIframe();
+}
+</script></script></body></html>
