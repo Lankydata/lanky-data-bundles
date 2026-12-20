@@ -67,4 +67,76 @@ h2{margin:20px 0 8px}small{color:#64748b}
 <div id="priceBox" class="card hidden"><h3>Change Prices (per 1GB)</h3>
 <label>Customer Sell Price</label><input id="pSell" type="number" step="0.1">
 <label>Reseller Price</label><input id="pRes" type="number" step="0.1">
-<label>Sub-Agent Price</label
+<label>Sub-Agent Price</label><input id="pSub" type="number" step="0.1">
+<button onclick="savePrices()">Save Prices</button></div>
+
+<div id="sellBox" class="card hidden"><h3>Sell / Add Bundle</h3>
+<select id="dNet"><option>MTN</option><option>Telecel</option><option>AT</option></select>
+<select id="dGb"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>20</option></select>
+<input id="dPhone" placeholder="Customer phone number">
+<button onclick="dashBuy()">Sell Now</button></div>
+
+<div id="resBox" class="card hidden"><h3>Resellers</h3><div id="resList"></div>
+<h3>Create Reseller</h3>
+<input id="nName" placeholder="New username"><input id="nPass" placeholder="New password">
+<select id="nRole"><option>Reseller</option><option>Sub-Agent</option><option>Admin</option></select>
+<button onclick="addSeller()">Create Seller</button>
+<h3>Add Balance</h3>
+<input id="bName" placeholder="Username to top up"><input id="bAmt" type="number" placeholder="Amount GH₵">
+<button onclick="addBalance()">Add Balance</button></div>
+
+<h2>Recent Orders</h2><div id="sales"></div>
+<h2>Top Resellers</h2><div id="topRes"></div>
+<button class="alt" onclick="logout()">Logout</button>
+</div>
+<div class="nav"><div>🏠<br><b>Dashboard</b></div><div>🧾<br>Orders</div><div class="plus" onclick="panel('sellBox')">+</div><div>📶<br>Bundles</div><div>👥<br>Resellers</div></div>
+</div>
+</div>
+
+<script>
+let DB=JSON.parse(localStorage.getItem("LANKY2")||"null");
+if(!DB){DB={prices:{Admin:7,Reseller:7.5,"Sub-Agent":8,Sell:9},sellers:[{name:"admin",pass:"admin123",role:"Admin",bal:1000}],sales:[]};save();}
+function save(){localStorage.setItem("LANKY2",JSON.stringify(DB));}
+function $(i){return document.getElementById(i);}
+let seller=DB.sellers[0],me=null;
+function show(id){["home","login","dash"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");window.scrollTo(0,0);}
+function panel(id){$(id).classList.toggle("hidden");$(id).scrollIntoView({behavior:"smooth"});}
+function doSale(a,net,gb,phone){
+let cost=DB.prices[a.role]*gb;
+if(a.bal<cost){alert("Insufficient wallet balance");return false;}
+a.bal-=cost;
+DB.sales.unshift({seller:a.name,net:net,gb:gb,phone:phone,amt:DB.prices.Sell*gb,profit:(DB.prices.Sell-DB.prices[a.role])*gb,date:new Date().toLocaleString()});
+save();return true;}
+function customerBuy(){
+let phone=$("sPhone").value.trim();
+if(phone.length<10)return alert("Enter correct phone number");
+let gb=+$("sGb").value;
+PaystackPop.setup({
+key:"pk_live_866106312008221c6922471c3f9d57836709c1ea",
+email:phone+"@lankydata.com",amount:gb*DB.prices.Sell*100,currency:"GHS",ref:"LANKY"+Date.now(),
+callback:function(r){doSale(seller,$("sNet").value,gb,phone);alert("Payment successful! Data go enter "+phone+" soon. Ref: "+r.reference);},
+onClose:function(){alert("Payment cancelled");}
+}).openIframe();}
+function doLogin(){
+me=DB.sellers.find(x=>x.name===$("uName").value.trim()&&x.pass===$("uPass").value);
+if(!me)return alert("Wrong login");
+show("dash");render();}
+function money(n){return "GH₵ "+Number(n).toFixed(2);}
+function render(){
+$("dName").innerText=me.name+" 👋";$("av").innerText=me.name[0].toUpperCase();
+$("stSales").innerText=money(DB.sales.reduce((a,s)=>a+s.amt,0));
+$("stOrders").innerText=DB.sales.length;
+$("stProfit").innerText=money(DB.sales.reduce((a,s)=>a+(s.profit||0),0));
+$("stBal").innerText=money(me.bal);
+$("pSell").value=DB.prices.Sell;$("pRes").value=DB.prices.Reseller;$("pSub").value=DB.prices["Sub-Agent"];
+$("sales").innerHTML=DB.sales.slice(0,8).map(s=>"<div class='card row'><span class='badge "+s.net+"'>"+s.net+"</span><div style='flex:1'><b>"+s.net+" "+s.gb+"GB</b><br><small>"+s.phone+" • "+s.seller+"<br>"+s.date+"</small></div><div><b>"+money(s.amt)+"</b><br><span class='pill'>● Delivered</span></div></div>").join("")||"<div class='card'>No orders yet</div>";
+let list=[...DB.sellers].sort((a,b)=>b.bal-a.bal);
+$("topRes").innerHTML=list.slice(0,5).map(s=>"<div class='card row'><div><b>"+s.name+"</b><br><small>"+s.role+"</small></div><div><b>"+money(s.bal)+"</b><br><small style='color:#079455'>Wallet Balance</small></div></div>").join("");
+$("resList").innerHTML=list.map(s=>"<div class='row'><span>"+s.name+" <small>("+s.role+")</small></span><b>"+money(s.bal)+"</b></div>").join("");
+}
+function dashBuy(){let p=$("dPhone").value.trim();if(p.length<10)return alert("Enter correct phone number");if(doSale(me,$("dNet").value,+$("dGb").value,p)){alert("Sale successful!");render();}}
+function savePrices(){DB.prices.Sell=+$("pSell").value;DB.prices.Reseller=+$("pRes").value;DB.prices["Sub-Agent"]=+$("pSub").value;save();alert("Prices updated");}
+function addSeller(){let n=$("nName").value.trim(),p=$("nPass").value;if(!n||!p)return alert("Enter username and password");if(DB.sellers.find(x=>x.name===n))return alert("Username already exists");DB.sellers.push({name:n,pass:p,role:$("nRole").value,bal:0});save();alert("Seller created: "+n);render();}
+function addBalance(){let s=DB.sellers.find(x=>x.name===$("bName").value.trim());if(!s)return alert("Seller not found");s.bal+=+$("bAmt").value;save();alert("Balance added");render();}
+function logout(){me=null;show("home");}
+</script></body></html>
