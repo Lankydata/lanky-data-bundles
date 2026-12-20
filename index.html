@@ -110,8 +110,7 @@ function createUser(){let n=$("newUser").value.trim().toLowerCase();
  let role=DB.users[me].role==="Admin"?"Reseller":"Sub-Agent";
  DB.users[n]={pass:$("newPass").value||"1234",role,wallet:0,profit:0,parent:me};
  save();alert(role+" created: "+n)}
-save();
-<script src="https://js.paystack.co/v1/inline.js"></script>
+save();<script src="https://js.paystack.co/v1/inline.js"></script>
 <script>
 function customerBuy(){
 let phone=$("sPhone").value.trim();
@@ -131,4 +130,5 @@ onClose:function(){alert("Payment cancelled");}
 });
 handler.openIframe();
 }
+</script>
 </script></script></body></html>
