@@ -86,4 +86,29 @@ function render(){let a=DB.users[me];
  $("link").value=location.origin+location.pathname+"?r="+me;
  $("createBox").style.display=a.role==="Sub-Agent"?"none":"block";
  $("createTitle").innerText=a.role==="Admin"?"Create Reseller":"Create Sub-Agent";
- $("
+ $("history").innerHTML=DB.tx.filter(t=>me==="admin"||t.by===me).slice(-10).reverse()
+ .map(t=>`<p>✅ ${t.network} ${t.gb}GB to ${t.phone} - Profit GH¢${t.profit}</p>`).join("")||"No sales yet"}
+function doSale(by,net,gb,phone){let a=DB.users[by];if(!a)return alert("Seller not found");
+ let cost=DB.prices[a.role]*gb,gain=DB.prices.Sell*gb-cost;
+ if(a.wallet<cost)return alert("Seller wallet low, chat WhatsApp");
+ a.wallet-=cost;a.profit+=gain;
+ if(a.parent&&DB.users[a.parent])DB.users[a.parent].profit+=0.5*gb;
+ DB.tx.push({by,network:net,gb,phone,profit:gain.toFixed(2)});save();return gain}
+function customerBuy(){if($("sPhone").value.length<10)return alert("Check number");
+ // TODO: Connect Paystack payment here, then DataMart API
+ let g=doSale(seller,$("sNet").value,+$("sGb").value,$("sPhone").value);
+ if(g!==undefined)alert("✅ Order received! Data will be sent to "+$("sPhone").value)}
+function sell(){let g=doSale(me,$("network").value,+$("bundle").value,$("phone").value);
+ if(g!==undefined){render();alert("Sold! Profit GH¢"+g.toFixed(2))}}
+function loadWallet(){let amt=+$("loadAmt").value;if(amt<5)return alert("Min GH¢5");
+ DB.users[me].wallet+=amt;save();render();alert("Wallet loaded")}
+function withdraw(){let amt=+$("wdAmt").value;
+ if(amt<20||amt>DB.users[me].wallet)return alert("Check amount");
+ DB.users[me].wallet-=amt;save();render();alert("Withdrawn to "+$("wdPhone").value)}
+function createUser(){let n=$("newUser").value.trim().toLowerCase();
+ if(!n||DB.users[n])return alert("Username taken");
+ let role=DB.users[me].role==="Admin"?"Reseller":"Sub-Agent";
+ DB.users[n]={pass:$("newPass").value||"1234",role,wallet:0,profit:0,parent:me};
+ save();alert(role+" created: "+n)}
+save();
+</script></body></html>
