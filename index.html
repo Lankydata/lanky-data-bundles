@@ -1,131 +1,70 @@
 <!DOCTYPE html>
 <html lang="en"><head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lanky Data Bundles</title>
 <script src="https://js.paystack.co/v1/inline.js"></script>
 <style>
-body{font-family:Arial,sans-serif;background:#0b1220;color:#fff;margin:0;padding:20px}
-.box{max-width:480px;margin:auto;background:#16213a;padding:22px;border-radius:16px}
-h1{text-align:center;color:#facc15}h2{color:#facc15}
-input,select,button{width:100%;padding:13px;margin:7px 0;border-radius:9px;border:0;box-sizing:border-box;font-size:16px}
-button{background:#facc15;color:#000;font-weight:bold;cursor:pointer}
-.alt{background:#fff}.hidden{display:none}
-.card{background:#0b1220;padding:13px;border-radius:10px;margin:9px 0}
-small{color:#cbd5e1}
-</style></head><body>
-<div class="box">
-<h1>⚡ Lanky Data Bundles</h1>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#eef6f1;margin:0;color:#102018}
+.wrap{max-width:520px;margin:auto;background:#f8fbf9;min-height:100vh;padding-bottom:85px}
+.head{background:linear-gradient(135deg,#064e2b,#0a9d58);color:#fff;padding:26px 20px 55px;border-radius:0 0 28px 28px}
+.head h1{margin:4px 0;font-size:30px}.head p{margin:2px 0;opacity:.9}
+.avatar{width:58px;height:58px;border-radius:50%;background:#fff;color:#067647;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:bold;float:left;margin-right:14px}
+.body{padding:16px}.card{background:#fff;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 4px 18px #0001}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:-42px}
+.stat{background:#fff;border-radius:18px;padding:16px;box-shadow:0 4px 18px #0002}
+.stat b{font-size:23px}.stat small{color:#64748b}.up{color:#079455;background:#dcfae6;padding:3px 7px;border-radius:20px;font-size:12px}
+input,select,button{width:100%;padding:14px;margin:7px 0;border-radius:12px;border:1px solid #dbe7df;font-size:16px}
+button{background:#079455;color:#fff;font-weight:bold;border:0;cursor:pointer}
+.alt{background:#fff;color:#067647;border:1px solid #079455}
+.actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.actions button{padding:18px 5px}.actions button:nth-child(2),.actions button:nth-child(3){background:#fff;color:#102018;border:1px solid #cfe8d8}
+.hidden{display:none}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.badge{padding:8px 10px;border-radius:10px;font-weight:bold;color:#000;background:#ffcc00}
+.badge.Telecel{background:#e11;color:#fff}.badge.AT{background:#4f46e5;color:#fff}
+.pill{font-size:12px;padding:4px 9px;border-radius:20px;background:#dcfae6;color:#067647}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:#fff;display:flex;justify-content:space-around;padding:12px;box-shadow:0 -3px 15px #0002;font-size:13px;text-align:center}
+.plus{background:#079455;color:#fff;width:52px;height:52px;border-radius:50%;font-size:30px;margin-top:-28px;display:flex;align-items:center;justify-content:center}
+h2{margin:20px 0 8px}small{color:#64748b}
+</style></head><body><div class="wrap">
+
 <div id="home">
-<h2>Buy Data Bundle</h2>
-<p>MTN • Telecel • AT — GH₵9 per 1GB</p>
+<div class="head"><div class="avatar">L</div><p>Welcome to</p><h1>Lanky Data 👋</h1><p>DataBundle Ghana • Fast Delivery</p><p>● Online</p></div>
+<div class="body"><div class="card">
+<h2>Buy Data Bundle</h2><p><small>MTN • Telecel • AT — GH₵9 per 1GB</small></p>
 <select id="sNet"><option>MTN</option><option>Telecel</option><option>AT</option></select>
-<select id="sGb">
-<option value="1">1GB - GH₵9</option><option value="2">2GB - GH₵18</option>
-<option value="3">3GB - GH₵27</option><option value="5">5GB - GH₵45</option>
-<option value="10">10GB - GH₵90</option><option value="20">20GB - GH₵180</option>
-</select>
+<select id="sGb"><option value="1">1GB - GH₵9</option><option value="2">2GB - GH₵18</option><option value="3">3GB - GH₵27</option><option value="5">5GB - GH₵45</option><option value="10">10GB - GH₵90</option><option value="20">20GB - GH₵180</option></select>
 <input id="sPhone" placeholder="Phone number e.g. 0241234567" inputmode="tel">
 <button onclick="customerBuy()">Buy Now</button>
-<button class="alt" onclick="showLogin()">Reseller / Admin Login</button>
-</div>
+<button class="alt" onclick="show('login')">Reseller / Admin Login</button>
+</div></div></div>
 
 <div id="login" class="hidden">
-<h2>Login</h2>
+<div class="head"><div class="avatar">A</div><p>Welcome back,</p><h1>Admin Login</h1><p>DataBundle Ghana • Admin Portal</p></div>
+<div class="body"><div class="card">
 <input id="uName" placeholder="Username">
 <input id="uPass" type="password" placeholder="Password">
 <button onclick="doLogin()">Login</button>
-<button class="alt" onclick="showHome()">Back</button>
-</div>
+<button class="alt" onclick="show('home')">Back</button>
+</div></div></div>
 
 <div id="dash" class="hidden">
-<h2 id="dTitle"></h2>
-<div class="card" id="dInfo"></div>
-<h2>Sell Data</h2>
-<select id="dNet"><option>MTN</option><option>Telecel</option><option>AT</option></select>
-<select id="dGb"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>20</option></select>
-<input id="dPhone" placeholder="Customer phone number">
-<button onclick="dashBuy()">Sell Now</button>
-<div id="adminBox" class="hidden">
-<h2>Create Reseller</h2>
-<input id="nName" placeholder="New username">
-<input id="nPass" placeholder="New password">
-<select id="nRole"><option>Reseller</option><option>Sub-Agent</option><option>Admin</option></select>
-<button onclick="addSeller()">Create Seller</button>
-<h2>Add Balance</h2>
-<input id="bName" placeholder="Username to top up">
-<input id="bAmt" type="number" placeholder="Amount GH₵">
-<button onclick="addBalance()">Add Balance</button>
-</div>
-<h2>Recent Sales</h2>
-<div id="sales"></div>
-<button class="alt" onclick="logout()">Logout</button>
-</div>
+<div class="head"><div class="avatar" id="av">A</div><p id="greet">Good day,</p><h1 id="dName">Admin 👋</h1><p>DataBundle Ghana • Admin Portal</p><p>● Online</p></div>
+<div class="body">
+<div class="grid">
+<div class="stat"><small>₵ Total Sales</small><br><b id="stSales">GH₵0</b><br><span class="up">↑ Live</span></div>
+<div class="stat"><small>🛒 Total Orders</small><br><b id="stOrders">0</b><br><span class="up">↑ Today</span></div>
+<div class="stat"><small>📊 Profit</small><br><b id="stProfit">GH₵0</b><br><span class="up">Margin live</span></div>
+<div class="stat"><small>👛 Wallet Balance</small><br><b id="stBal">GH₵0</b><br><small>MTN / Telecel / AT</small></div>
 </div>
 
-<script>
-let DB=JSON.parse(localStorage.getItem("LANKY")||"null");
-if(!DB){DB={prices:{Admin:7,Reseller:7.5,"Sub-Agent":8,Sell:9},
-sellers:[{name:"admin",pass:"admin123",role:"Admin",bal:1000}],sales:[]};save();}
-function save(){localStorage.setItem("LANKY",JSON.stringify(DB));}
-function $(id){return document.getElementById(id);}
-let seller=DB.sellers[0],me=null;
-function showLogin(){$("home").classList.add("hidden");$("login").classList.remove("hidden");}
-function showHome(){$("login").classList.add("hidden");$("dash").classList.add("hidden");$("home").classList.remove("hidden");}
-function doSale(a,net,gb,phone){
-let cost=DB.prices[a.role]*gb;
-if(a.bal<cost){alert("Insufficient wallet balance");return false;}
-a.bal-=cost;
-DB.sales.unshift({seller:a.name,net:net,gb:gb,phone:phone,amt:DB.prices.Sell*gb,date:new Date().toLocaleString()});
-save();return true;
-}
-function customerBuy(){
-let phone=$("sPhone").value.trim();
-if(phone.length<10)return alert("Enter correct phone number");
-let gb=+$("sGb").value;
-let handler=PaystackPop.setup({
-key:"pk_live_866106312008221c6922471c3f9d57836709c1ea",
-email:phone+"@lankydata.com",
-amount:gb*DB.prices.Sell*100,
-currency:"GHS",
-ref:"LANKY"+Date.now(),
-callback:function(r){
-doSale(seller,$("sNet").value,gb,phone);
-alert("Payment successful! Data go enter "+phone+" soon. Ref: "+r.reference);
-},
-onClose:function(){alert("Payment cancelled");}
-});
-handler.openIframe();
-}
-function doLogin(){
-let u=$("uName").value.trim(),p=$("uPass").value;
-me=DB.sellers.find(x=>x.name===u&&x.pass===p);
-if(!me)return alert("Wrong login");
-$("login").classList.add("hidden");$("dash").classList.remove("hidden");
-render();
-}
-function render(){
-$("dTitle").innerText="Welcome, "+me.name;
-$("dInfo").innerHTML="Role: <b>"+me.role+"</b><br>Wallet: <b>GH₵"+me.bal.toFixed(2)+"</b><br><small>Your price: GH₵"+DB.prices[me.role]+" per 1GB</small>";
-if(me.role==="Admin")$("adminBox").classList.remove("hidden");
-$("sales").innerHTML=DB.sales.slice(0,10).map(s=>"<div class='card'>"+s.net+" "+s.gb+"GB → "+s.phone+"<br><small>"+s.seller+" • GH₵"+s.amt+" • "+s.date+"</small></div>").join("")||"<p>No sales yet</p>";
-}
-function dashBuy(){
-let phone=$("dPhone").value.trim();
-if(phone.length<10)return alert("Enter correct phone number");
-if(doSale(me,$("dNet").value,+$("dGb").value,phone)){alert("Sale successful!");render();}
-}
-function addSeller(){
-let n=$("nName").value.trim(),p=$("nPass").value;
-if(!n||!p)return alert("Enter username and password");
-if(DB.sellers.find(x=>x.name===n))return alert("Username already exists");
-DB.sellers.push({name:n,pass:p,role:$("nRole").value,bal:0});save();alert("Seller created: "+n);
-}
-function addBalance(){
-let s=DB.sellers.find(x=>x.name===$("bName").value.trim());
-if(!s)return alert("Seller not found");
-s.bal+=+$("bAmt").value;save();alert("Balance added");render();
-}
-function logout(){me=null;showHome();}
-</script>
-</body></html>
+<h2>Quick Actions</h2>
+<div class="actions">
+<button onclick="panel('priceBox')">🏷️<br>Change Prices</button>
+<button onclick="panel('sellBox')">➕<br>Add Bundle</button>
+<button onclick="panel('resBox')">👥<br>View Resellers</button>
+</div>
+
+<div id="priceBox" class="card hidden"><h3>Change Prices (per 1GB)</h3>
+<label>Customer Sell Price</label><input id="pSell" type="number" step="0.1">
+<label>Reseller Price</label><input id="pRes" type="number" step="0.1">
+<label>Sub-Agent Price</label
