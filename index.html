@@ -15,8 +15,8 @@
 .stat b{font-size:23px}.stat small{color:#64748b}.up{color:#079455;background:#dcfae6;padding:3px 7px;border-radius:20px;font-size:12px}
 input,select,button{width:100%;padding:14px;margin:7px 0;border-radius:12px;border:1px solid #dbe7df;font-size:16px}
 button{background:#079455;color:#fff;font-weight:bold;border:0;cursor:pointer}
-button:disabled{opacity:.6}
-.alt{background:#fff;color:#067647;border:1px solid #079455}
+button:disabled{opacity:.6}.alt{background:#fff;color:#067647;border:1px solid #079455}
+.danger{background:#e11;width:auto;padding:8px 12px}
 .actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
 .actions button{padding:18px 5px}.actions button:nth-child(2),.actions button:nth-child(3){background:#fff;color:#102018;border:1px solid #cfe8d8}
 .hidden{display:none}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}
@@ -25,17 +25,18 @@ button:disabled{opacity:.6}
 .pill{font-size:12px;padding:4px 9px;border-radius:20px;background:#dcfae6;color:#067647}
 .nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:520px;background:#fff;display:flex;justify-content:space-around;padding:12px;box-shadow:0 -3px 15px #0002;font-size:13px;text-align:center}
 .plus{background:#079455;color:#fff;width:52px;height:52px;border-radius:50%;font-size:30px;margin-top:-28px;display:flex;align-items:center;justify-content:center}
-h2{margin:20px 0 8px}small{color:#64748b}
+h2{margin:20px 0 8px}small{color:#64748b}label{font-size:14px;font-weight:bold}
 </style></head><body><div class="wrap">
 
 <div id="home">
-<div class="head"><div class="avatar">L</div><p>Welcome to</p><h1>Lanky Data 👋</h1><p>DataBundle Ghana • Fast Delivery</p><p>● Online</p></div>
+<div class="head"><div class="avatar">L</div><p>Welcome to</p><h1 id="siteTitle">Lanky Data 👋</h1><p>DataBundle Ghana • Fast Delivery</p><p>● Online <span id="modeTag"></span></p></div>
 <div class="body"><div class="card">
-<h2>Buy Data Bundle</h2><p><small>MTN • Telecel • AT — GH₵9 per 1GB</small></p>
+<h2>Buy Data Bundle</h2><p><small id="priceNote">MTN • Telecel • AT</small></p>
 <select id="sNet"><option>MTN</option><option>Telecel</option><option>AT</option></select>
-<select id="sGb"><option value="1">1GB - GH₵9</option><option value="2">2GB - GH₵18</option><option value="3">3GB - GH₵27</option><option value="5">5GB - GH₵45</option><option value="10">10GB - GH₵90</option><option value="20">20GB - GH₵180</option></select>
+<select id="sGb"></select>
 <input id="sPhone" placeholder="Phone number e.g. 0241234567" inputmode="tel">
 <button id="buyBtn" onclick="customerBuy()">Buy Now</button>
+<button class="alt hidden" id="waBtn" onclick="openWhatsApp()">Chat on WhatsApp</button>
 <button class="alt" onclick="show('login')">Reseller / Admin Login</button>
 </div></div></div>
 
@@ -49,7 +50,7 @@ h2{margin:20px 0 8px}small{color:#64748b}
 </div></div></div>
 
 <div id="dash" class="hidden">
-<div class="head"><div class="avatar" id="av">A</div><p id="greet">Good day,</p><h1 id="dName">Admin 👋</h1><p>DataBundle Ghana • Admin Portal</p><p>● Online</p></div>
+<div class="head"><div class="avatar" id="av">A</div><p>Good day,</p><h1 id="dName">Admin 👋</h1><p>DataBundle Ghana • Admin Portal</p><p>● Online</p></div>
 <div class="body">
 <div class="grid">
 <div class="stat"><small>₵ Total Sales</small><br><b id="stSales">GH₵0</b><br><span class="up">↑ Live</span></div>
@@ -60,20 +61,28 @@ h2{margin:20px 0 8px}small{color:#64748b}
 
 <h2>Quick Actions</h2>
 <div class="actions">
-<button onclick="panel('priceBox')">🏷️<br>Change Prices</button>
+<button onclick="panel('setBox')">⚙️<br>Site Settings</button>
 <button onclick="panel('sellBox')">➕<br>Add Bundle</button>
 <button onclick="panel('resBox')">👥<br>View Resellers</button>
 </div>
 
-<div id="priceBox" class="card hidden"><h3>Change Prices (per 1GB)</h3>
-<label>Customer Sell Price</label><input id="pSell" type="number" step="0.1">
-<label>Reseller Price</label><input id="pRes" type="number" step="0.1">
-<label>Sub-Agent Price</label><input id="pSub" type="number" step="0.1">
-<button onclick="savePrices()">Save Prices</button></div>
+<div id="setBox" class="card hidden"><h3>⚙️ Site Settings</h3>
+<label>Payment Mode</label>
+<select id="setMode"><option value="test">Test Mode (fake payment)</option><option value="live">Live Mode (real money)</option></select>
+<label>Site Name</label><input id="setName" placeholder="Lanky Data">
+<label>WhatsApp Number</label><input id="setWa" placeholder="e.g. 0241234567" inputmode="tel">
+<label>Customer Price per 1GB (GH₵)</label><input id="setSell" type="number" step="0.1">
+<label>Reseller Price per 1GB (GH₵)</label><input id="setRes" type="number" step="0.1">
+<label>Sub-Agent Price per 1GB (GH₵)</label><input id="setSub" type="number" step="0.1">
+<button onclick="saveSettings()">Save Settings</button>
+<h3>📦 Packages</h3><div id="pkgList"></div>
+<input id="newGb" type="number" placeholder="New package GB e.g. 4">
+<button onclick="addPackage()">Add Package</button>
+</div>
 
 <div id="sellBox" class="card hidden"><h3>Sell / Add Bundle</h3>
 <select id="dNet"><option>MTN</option><option>Telecel</option><option>AT</option></select>
-<select id="dGb"><option>1</option><option>2</option><option>3</option><option>5</option><option>10</option><option>20</option></select>
+<select id="dGb"></select>
 <input id="dPhone" placeholder="Customer phone number">
 <button onclick="dashBuy()">Sell Now</button></div>
 
@@ -95,82 +104,120 @@ h2{margin:20px 0 8px}small{color:#64748b}
 </div>
 
 <script>
-let DB=JSON.parse(localStorage.getItem("LANKY2")||"null");
-if(!DB){DB={prices:{Admin:7,Reseller:7.5,"Sub-Agent":8,Sell:9},sellers:[{name:"admin",pass:"admin123",role:"Admin",bal:1000}],sales:[]};save();}
-function save(){localStorage.setItem("LANKY2",JSON.stringify(DB));}
+const KEYS={
+ test:"pk_test_38f2a99b8483138857ad304eea7ac7319aedc84d",
+ live:"pk_live_866106312008221c6922471c3f9d57836709c1ea"
+};
+let DB=JSON.parse(localStorage.getItem("LANKY3")||"null");
+if(!DB){DB={prices:{Admin:7,Reseller:7.5,"Sub-Agent":8,Sell:9},settings:{mode:"test",siteName:"Lanky Data",whatsapp:""},packages:[1,2,3,5,10,20],sellers:[{name:"admin",pass:"admin123",role:"Admin",bal:1000}],sales:[]};save();}
+function save(){localStorage.setItem("LANKY3",JSON.stringify(DB));}
 function $(i){return document.getElementById(i);}
 let seller=DB.sellers[0],me=null;
 function show(id){["home","login","dash"].forEach(x=>$(x).classList.add("hidden"));$(id).classList.remove("hidden");window.scrollTo(0,0);}
 function panel(id){$(id).classList.toggle("hidden");$(id).scrollIntoView({behavior:"smooth"});}
-function doSale(a,net,gb,phone){
-let cost=DB.prices[a.role]*gb;
-if(a.bal<cost){alert("Insufficient wallet balance");return false;}
-a.bal-=cost;
-DB.sales.unshift({seller:a.name,net:net,gb:gb,phone:phone,amt:DB.prices.Sell*gb,profit:(DB.prices.Sell-DB.prices[a.role])*gb,date:new Date().toLocaleString()});
-save();return true;}
+function money(n){return "GH₵ "+Number(n).toFixed(2);}
 
-async function deliverData(reference,phone,network,gb){
-  const res=await fetch("/api/order",{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({reference:reference,phone:phone,network:network,gb:gb})
-  });
-  const data=await res.json().catch(()=>({}));
-  if(!res.ok) throw new Error(data.message||data.error||"Delivery failed");
-  return data;
+function applySettings(){
+ $("siteTitle").innerText=DB.settings.siteName+" 👋";
+ document.title=DB.settings.siteName+" Bundles";
+ $("priceNote").innerText="MTN • Telecel • AT — GH₵"+DB.prices.Sell+" per 1GB";
+ $("modeTag").innerText=DB.settings.mode==="test"?"• TEST MODE":"";
+ $("waBtn").classList.toggle("hidden",!DB.settings.whatsapp);
+ renderPackages();
+}
+function renderPackages(){
+ let opts=DB.packages.slice().sort((a,b)=>a-b).map(gb=>'<option value="'+gb+'">'+gb+'GB - GH₵'+(gb*DB.prices.Sell)+'</option>').join("");
+ $("sGb").innerHTML=opts;
+ $("dGb").innerHTML=DB.packages.slice().sort((a,b)=>a-b).map(gb=>'<option value="'+gb+'">'+gb+'GB</option>').join("");
+ $("pkgList").innerHTML=DB.packages.slice().sort((a,b)=>a-b).map(gb=>"<div class='row'><span><b>"+gb+"GB</b> - GH₵"+(gb*DB.prices.Sell)+"</span><button class='danger' onclick='deletePackage("+gb+")'>Delete</button></div>").join("");
+}
+function addPackage(){
+ let gb=Number($("newGb").value);
+ if(!gb||gb<1||gb>100)return alert("Enter GB between 1 and 100");
+ if(DB.packages.includes(gb))return alert("Package already exists");
+ DB.packages.push(gb);save();applySettings();$("newGb").value="";alert(gb+"GB package added");
+}
+function deletePackage(gb){
+ if(DB.packages.length<=1)return alert("You need at least one package");
+ DB.packages=DB.packages.filter(x=>x!==gb);save();applySettings();
+}
+function saveSettings(){
+ DB.settings.mode=$("setMode").value;
+ DB.settings.siteName=$("setName").value.trim()||"Lanky Data";
+ DB.settings.whatsapp=$("setWa").value.trim();
+ DB.prices.Sell=Number($("setSell").value)||9;
+ DB.prices.Reseller=Number($("setRes").value)||7.5;
+ DB.prices["Sub-Agent"]=Number($("setSub").value)||8;
+ save();applySettings();
+ alert("Settings saved. Payment mode: "+DB.settings.mode.toUpperCase());
+}
+function openWhatsApp(){
+ let n=DB.settings.whatsapp.replace(/\D/g,"");
+ if(n.startsWith("0"))n="233"+n.slice(1);
+ window.open("https://wa.me/"+n,"_blank");
+}
+
+function doSale(a,net,gb,phone){
+ let cost=DB.prices[a.role]*gb;
+ if(a.bal<cost){alert("Insufficient wallet balance");return false;}
+ a.bal-=cost;
+ DB.sales.unshift({seller:a.name,net:net,gb:gb,phone:phone,amt:DB.prices.Sell*gb,profit:(DB.prices.Sell-DB.prices[a.role])*gb,date:new Date().toLocaleString()});
+ save();return true;
+}
+
+async function deliverData(reference,phone,network,gb,amount){
+ const res=await fetch("/api/order",{method:"POST",headers:{"Content-Type":"application/json"},
+ body:JSON.stringify({reference,phone,network,gb,amount,mode:DB.settings.mode})});
+ const data=await res.json().catch(()=>({}));
+ if(!res.ok)throw new Error(data.message||data.error||"Delivery failed");
+ return data;
 }
 
 function customerBuy(){
-let phone=$("sPhone").value.trim();
-let network=$("sNet").value;
-let gb=+$("sGb").value;
-if(!/^0\d{9}$/.test(phone))return alert("Enter correct phone number e.g. 0241234567");
-
-PaystackPop.setup({
-key:"pk_test_38f2a99b8483138857ad304eea7ac7319aedc84d",
-email:phone+"@lankydata.com",
-amount:gb*9*100,
-currency:"GHS",
-ref:"LANKY"+Date.now(),
-callback:function(r){
-  $("buyBtn").disabled=true;
-  $("buyBtn").innerText="Sending data...";
-  deliverData(r.reference,phone,network,gb)
-  .then(function(){
-    doSale(seller,network,gb,phone);
-    alert("Payment successful! "+gb+"GB data dey go "+phone+". Ref: "+r.reference);
-  })
-  .catch(function(e){
-    alert("Payment received, but data never send yet. Screenshot this ref give admin: "+r.reference+" Error: "+e.message);
-  })
-  .finally(function(){
-    $("buyBtn").disabled=false;
-    $("buyBtn").innerText="Buy Now";
-  });
-},
-onClose:function(){alert("Payment cancelled");}
-}).openIframe();}
+ let phone=$("sPhone").value.trim(),network=$("sNet").value,gb=Number($("sGb").value);
+ let amount=gb*DB.prices.Sell;
+ if(!/^0\d{9}$/.test(phone))return alert("Enter correct phone number e.g. 0241234567");
+ PaystackPop.setup({
+  key:KEYS[DB.settings.mode],
+  email:phone+"@lankydata.com",
+  amount:Math.round(amount*100),
+  currency:"GHS",
+  ref:"LANKY"+Date.now(),
+  callback:function(r){
+   $("buyBtn").disabled=true;$("buyBtn").innerText="Sending data...";
+   deliverData(r.reference,phone,network,gb,amount)
+   .then(()=>{doSale(seller,network,gb,phone);alert("Payment successful! "+gb+"GB data dey go "+phone+". Ref: "+r.reference);})
+   .catch(e=>alert("Payment received, but data never send yet. Ref: "+r.reference+" Error: "+e.message))
+   .finally(()=>{$("buyBtn").disabled=false;$("buyBtn").innerText="Buy Now";});
+  },
+  onClose:function(){alert("Payment cancelled");}
+ }).openIframe();
+}
 
 function doLogin(){
-me=DB.sellers.find(x=>x.name===$("uName").value.trim()&&x.pass===$("uPass").value);
-if(!me)return alert("Wrong login");
-show("dash");render();}
-function money(n){return "GH₵ "+Number(n).toFixed(2);}
-function render(){
-$("dName").innerText=me.name+" 👋";$("av").innerText=me.name[0].toUpperCase();
-$("stSales").innerText=money(DB.sales.reduce((a,s)=>a+s.amt,0));
-$("stOrders").innerText=DB.sales.length;
-$("stProfit").innerText=money(DB.sales.reduce((a,s)=>a+(s.profit||0),0));
-$("stBal").innerText=money(me.bal);
-$("pSell").value=DB.prices.Sell;$("pRes").value=DB.prices.Reseller;$("pSub").value=DB.prices["Sub-Agent"];
-$("sales").innerHTML=DB.sales.slice(0,8).map(s=>"<div class='card row'><span class='badge "+s.net+"'>"+s.net+"</span><div style='flex:1'><b>"+s.net+" "+s.gb+"GB</b><br><small>"+s.phone+" • "+s.seller+"<br>"+s.date+"</small></div><div><b>"+money(s.amt)+"</b><br><span class='pill'>● Delivered</span></div></div>").join("")||"<div class='card'>No orders yet</div>";
-let list=[...DB.sellers].sort((a,b)=>b.bal-a.bal);
-$("topRes").innerHTML=list.slice(0,5).map(s=>"<div class='card row'><div><b>"+s.name+"</b><br><small>"+s.role+"</small></div><div><b>"+money(s.bal)+"</b><br><small style='color:#079455'>Wallet Balance</small></div></div>").join("");
-$("resList").innerHTML=list.map(s=>"<div class='row'><span>"+s.name+" <small>("+s.role+")</small></span><b>"+money(s.bal)+"</b></div>").join("");
+ me=DB.sellers.find(x=>x.name===$("uName").value.trim()&&x.pass===$("uPass").value);
+ if(!me)return alert("Wrong login");
+ show("dash");render();
 }
-function dashBuy(){let p=$("dPhone").value.trim();if(p.length<10)return alert("Enter correct phone number");if(doSale(me,$("dNet").value,+$("dGb").value,p)){alert("Sale successful!");render();}}
-function savePrices(){DB.prices.Sell=+$("pSell").value;DB.prices.Reseller=+$("pRes").value;DB.prices["Sub-Agent"]=+$("pSub").value;save();alert("Prices updated");}
+function render(){
+ $("dName").innerText=me.name+" 👋";$("av").innerText=me.name[0].toUpperCase();
+ $("stSales").innerText=money(DB.sales.reduce((a,s)=>a+s.amt,0));
+ $("stOrders").innerText=DB.sales.length;
+ $("stProfit").innerText=money(DB.sales.reduce((a,s)=>a+(s.profit||0),0));
+ $("stBal").innerText=money(me.bal);
+ $("setMode").value=DB.settings.mode;
+ $("setName").value=DB.settings.siteName;
+ $("setWa").value=DB.settings.whatsapp;
+ $("setSell").value=DB.prices.Sell;$("setRes").value=DB.prices.Reseller;$("setSub").value=DB.prices["Sub-Agent"];
+ applySettings();
+ $("sales").innerHTML=DB.sales.slice(0,8).map(s=>"<div class='card row'><span class='badge "+s.net+"'>"+s.net+"</span><div style='flex:1'><b>"+s.net+" "+s.gb+"GB</b><br><small>"+s.phone+" • "+s.seller+"<br>"+s.date+"</small></div><div><b>"+money(s.amt)+"</b><br><span class='pill'>● Delivered</span></div></div>").join("")||"<div class='card'>No orders yet</div>";
+ let list=[...DB.sellers].sort((a,b)=>b.bal-a.bal);
+ $("topRes").innerHTML=list.slice(0,5).map(s=>"<div class='card row'><div><b>"+s.name+"</b><br><small>"+s.role+"</small></div><div><b>"+money(s.bal)+"</b><br><small style='color:#079455'>Wallet Balance</small></div></div>").join("");
+ $("resList").innerHTML=list.map(s=>"<div class='row'><span>"+s.name+" <small>("+s.role+")</small></span><b>"+money(s.bal)+"</b></div>").join("");
+}
+function dashBuy(){let p=$("dPhone").value.trim();if(!/^0\d{9}$/.test(p))return alert("Enter correct phone number");if(doSale(me,$("dNet").value,Number($("dGb").value),p)){alert("Sale successful!");render();}}
 function addSeller(){let n=$("nName").value.trim(),p=$("nPass").value;if(!n||!p)return alert("Enter username and password");if(DB.sellers.find(x=>x.name===n))return alert("Username already exists");DB.sellers.push({name:n,pass:p,role:$("nRole").value,bal:0});save();alert("Seller created: "+n);render();}
-function addBalance(){let s=DB.sellers.find(x=>x.name===$("bName").value.trim());if(!s)return alert("Seller not found");s.bal+=+$("bAmt").value;save();alert("Balance added");render();}
-function logout(){me=null;show("home");}
+function addBalance(){let s=DB.sellers.find(x=>x.name===$("bName").value.trim());if(!s)return alert("Seller not found");s.bal+=Number($("bAmt").value);save();alert("Balance added");render();}
+function logout(){me=null;show("home");applySettings();}
+applySettings();
 </script></body></html>
