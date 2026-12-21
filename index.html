@@ -127,7 +127,7 @@ let gb=+$("sGb").value;
 if(!/^0\d{9}$/.test(phone))return alert("Enter correct phone number e.g. 0241234567");
 
 PaystackPop.setup({
-key:"pk_live_866106312008221c6922471c3f9d57836709c1ea",
+key:"key:"pk_test_38f2a99b8483138857ad304eea7ac7319aedc84d",",
 email:phone+"@lankydata.com",
 amount:gb*9*100,
 currency:"GHS",
@@ -160,7 +160,7 @@ function render(){
 $("dName").innerText=me.name+" 👋";$("av").innerText=me.name[0].toUpperCase();
 $("stSales").innerText=money(DB.sales.reduce((a,s)=>a+s.amt,0));
 $("stOrders").innerText=DB.sales.length;
-$("stProfit").innerText=money(DB.sales.reduce((a,s)=>a+(s.profit||0),0));
+$("stProfit").innerText=mo myney(DB.sales.reduce((a,s)=>a+(s.profit||0),0));
 $("stBal").innerText=money(me.bal);
 $("pSell").value=DB.prices.Sell;$("pRes").value=DB.prices.Reseller;$("pSub").value=DB.prices["Sub-Agent"];
 $("sales").innerHTML=DB.sales.slice(0,8).map(s=>"<div class='card row'><span class='badge "+s.net+"'>"+s.net+"</span><div style='flex:1'><b>"+s.net+" "+s.gb+"GB</b><br><small>"+s.phone+" • "+s.seller+"<br>"+s.date+"</small></div><div><b>"+money(s.amt)+"</b><br><span class='pill'>● Delivered</span></div></div>").join("")||"<div class='card'>No orders yet</div>";
